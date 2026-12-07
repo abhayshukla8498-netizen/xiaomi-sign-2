@@ -1,0 +1,29 @@
+name: Sign Empty APK
+on:
+  workflow_dispatch:
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Sign Empty APK directly without zipalign
+        run: |
+          BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          KEYSTORE=$(find . -maxdepth 1 -name "*.jks" | head -n 1)
+          EMPTY_APK=$(find . -maxdepth 1 -name "*.apk" | head -n 1)
+          $BUILD_TOOLS/apksigner sign --ks "$KEYSTORE" --ks-key-alias abhayapp --ks-pass pass:Abhay@1234 --key-pass pass:Abhay@1234 --out signed-empty-xiaomi.apk "$EMPTY_APK"
+
+      - name: Upload Signed Empty APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-empty-apk
+          path: signed-empty-xiaomi.apk
+          
